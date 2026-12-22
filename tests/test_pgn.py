@@ -100,6 +100,22 @@ class PgnTestCase(unittest.TestCase):
         game.accept(exporter)
         self.assertEqual(virtual_file.getvalue(), pgn + "\n\n")
 
+    def test_reuse_exporter(self):
+        first = chess.pgn.Game()
+        first.add_variation(chess.Move.from_uci("e2e4"))
+
+        second = chess.pgn.Game.without_tag_roster()
+        second.setup("8/8/4k3/8/4P3/4K3/8/8 b - - 0 17")
+        second.add_variation(chess.Move.from_uci("e6d6"))
+
+        output = io.StringIO()
+        exporter = chess.pgn.FileExporter(output)
+        games = [first, second, chess.pgn.Game.without_tag_roster()]
+        for game in games:
+            game.accept(exporter)
+
+        self.assertEqual(output.getvalue(), "".join(str(game) + "\n\n" for game in games))
+
     def test_game_without_tag_roster(self):
         game = chess.pgn.Game.without_tag_roster()
         self.assertEqual(str(game), "*")

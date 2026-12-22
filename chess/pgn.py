@@ -1855,6 +1855,11 @@ class StringExporterMixin:
         self.flush_current_line()
         self.lines.append(line.rstrip())
 
+    def begin_game(self) -> None:
+        self.found_headers = False
+        self.force_movenumber = True
+        self.variation_depth = 0
+
     def end_game(self) -> None:
         self.write_line()
 
